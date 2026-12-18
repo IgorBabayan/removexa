@@ -169,7 +169,11 @@ public static partial class Fs
     internal const uint ReparsePoint = 0x400;
     internal const uint DirectoryAttribute = 0x10;
 
-    [StructLayout(LayoutKind.Sequential)]
+    /// <summary>
+    /// BY_HANDLE_FILE_INFORMATION. Its times are FILETIME values, two 32-bit halves that are aligned to four bytes, so
+    /// the 64-bit fields here must not be moved to a multiple of eight.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential, Pack = 4)]
     internal struct ByHandleFileInformation
     {
         public uint FileAttributes;

@@ -156,9 +156,9 @@ public class WindowsLogicTests
         Assert.Equal(AppKind.Component, framework.Kind);
         Assert.Null(Msix.ParseLine("", _ => null, (_, _, _) => null));
 
-        var logo = temp.Write("Assets/Logo.scale-200.png");
-        Assert.Equal(logo, Msix.LogoFile(temp.Path("Assets/Logo.png")));
-        Assert.Null(Msix.LogoFile(temp.Path("Assets/Missing.png")));
+        var logo = temp.Write(Path.Combine("Assets", "Logo.scale-200.png"));
+        Assert.Equal(logo, Msix.LogoFile(temp.Path(Path.Combine("Assets", "Logo.png"))));
+        Assert.Null(Msix.LogoFile(temp.Path(Path.Combine("Assets", "Missing.png"))));
     }
 
     [Fact]

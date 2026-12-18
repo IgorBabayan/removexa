@@ -53,6 +53,35 @@ public class FileSystemTests
     }
 
     [Fact]
+    public unsafe void The_native_file_information_has_the_layout_of_the_system()
+    {
+        // 52 bytes on Windows: attributes, three times of 8 bytes, six more 32-bit fields.
+        Assert.Equal(52, sizeof(Fs.ByHandleFileInformation));
+        Assert.Equal(4, (int)System.Runtime.InteropServices.Marshal.OffsetOf<Fs.ByHandleFileInformation>("CreationTime"));
+        Assert.Equal(28, (int)System.Runtime.InteropServices.Marshal.OffsetOf<Fs.ByHandleFileInformation>("VolumeSerialNumber"));
+        Assert.Equal(48, (int)System.Runtime.InteropServices.Marshal.OffsetOf<Fs.ByHandleFileInformation>("FileIndexLow"));
+    }
+
+    [Fact]
+    public void Files_and_directories_are_described_on_every_system()
+    {
+        using var temp = new TempDir();
+        var file = temp.Write("a.txt", "12345");
+        var other = temp.Write("b.txt", "1");
+        var directory = temp.Dir("folder");
+
+        var stat = Fs.Stat(file);
+        Assert.True(stat is { IsRegular: true, IsDirectory: false, IsLink: false, Size: 5 });
+        Assert.InRange(stat.ModifiedAt, Util.UnixNow() - 600, Util.UnixNow() + 600);
+        Assert.True(Fs.Stat(directory) is { IsDirectory: true, IsRegular: false });
+
+        Assert.Equal(Fs.Stamp(file), Fs.Stamp(file));
+        Assert.NotEqual(Fs.Stamp(file), Fs.Stamp(other));
+        Assert.True(Fs.Stamp(directory).IsDir);
+        Assert.Null(Fs.TryStat(temp.Path("missing")));
+    }
+
+    [Fact]
     public void Renaming_replaces_within_a_volume_and_never_copies()
     {
         using var temp = new TempDir();
