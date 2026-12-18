@@ -1,0 +1,267 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Removexa.App.ViewModels"
+             xmlns:c="using:Removexa.App.Controls"
+             x:Class="Removexa.App.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+  <UserControl.Styles>
+    <Style Selector=":is(Panel).setting">
+      <Setter Property="Margin" Value="0,10" />
+    </Style>
+  </UserControl.Styles>
+  <DockPanel Margin="24,18,8,12">
+    <StackPanel DockPanel.Dock="Top" Spacing="2">
+      <TextBlock Classes="h1" Text="Settings" />
+      <TextBlock Classes="muted" Text="{Binding Subtitle}" />
+    </StackPanel>
+    <ScrollViewer Padding="0,0,16,0">
+      <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+        <TextBlock Classes="section" Text="APPEARANCE" Margin="2,14,0,6" />
+        <Border Classes="panel" Padding="14,2">
+          <StackPanel>
+          <Grid Classes="setting" ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Theme" />
+              <TextBlock Classes="muted small" Text="System follows the setting of your desktop" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <ComboBox SelectedIndex="{Binding ThemeIndex}" MinWidth="150"><ComboBoxItem Content="System" /><ComboBoxItem Content="Dark" /><ComboBoxItem Content="Light" /></ComboBox>
+            </StackPanel>
+          </Grid>
+          <Grid Classes="setting" ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Accent color" />
+              <TextBlock Classes="muted small" Text="Red and amber keep their meaning in every theme" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <ComboBox SelectedIndex="{Binding AccentIndex}" MinWidth="150"><ComboBoxItem Content="Teal" /><ComboBoxItem Content="Blue" /><ComboBoxItem Content="Violet" /></ComboBox>
+            </StackPanel>
+          </Grid>
+          <Grid Classes="setting" ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Density" />
+              <TextBlock Classes="muted small" Text="Height of the rows in the application list" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <ComboBox SelectedIndex="{Binding DensityIndex}" MinWidth="150"><ComboBoxItem Content="Compact" /><ComboBoxItem Content="Comfortable" /></ComboBox>
+            </StackPanel>
+          </Grid>
+          <Grid Classes="setting" ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Animations" />
+              <TextBlock Classes="muted small" Text="Turning progress indicators" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <ToggleSwitch IsChecked="{Binding Animations}" OnContent="" OffContent="" AutomationProperties.Name="Animations" />
+            </StackPanel>
+          </Grid>
+          </StackPanel>
+        </Border>
+        <TextBlock Classes="section" Text="PERFORMANCE" Margin="2,14,0,6" />
+        <Border Classes="panel" Padding="14,2">
+          <StackPanel>
+          <Grid Classes="setting" ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Scan concurrency" />
+              <TextBlock Classes="muted small" Text="Folders that a leftover scan measures at the same time" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Button Classes="icon" Command="{Binding StepWorkersCommand}" CommandParameter="-1" ToolTip.Tip="Decrease"><c:IconView Kind="Minus" Width="13" Height="13" /></Button>
+              <TextBlock Text="{Binding Workers}" MinWidth="64" TextAlignment="Center" VerticalAlignment="Center" />
+              <Button Classes="icon" Command="{Binding StepWorkersCommand}" CommandParameter="1" ToolTip.Tip="Increase"><c:IconView Kind="Plus" Width="13" Height="13" /></Button>
+            </StackPanel>
+          </Grid>
+          <Grid Classes="setting" ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Scan limit" />
+              <TextBlock Classes="muted small" Text="Files counted per leftover. Larger folders are listed with an unknown size" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Button Classes="icon" Command="{Binding StepEntriesCommand}" CommandParameter="-1" ToolTip.Tip="Decrease"><c:IconView Kind="Minus" Width="13" Height="13" /></Button>
+              <TextBlock Text="{Binding Entries}" MinWidth="64" TextAlignment="Center" VerticalAlignment="Center" />
+              <Button Classes="icon" Command="{Binding StepEntriesCommand}" CommandParameter="1" ToolTip.Tip="Increase"><c:IconView Kind="Plus" Width="13" Height="13" /></Button>
+            </StackPanel>
+          </Grid>
+          <Grid Classes="setting" ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Icon cache" />
+              <TextBlock Classes="muted small" Text="Decoded icons kept in memory" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Button Classes="icon" Command="{Binding StepIconsCommand}" CommandParameter="-1" ToolTip.Tip="Decrease"><c:IconView Kind="Minus" Width="13" Height="13" /></Button>
+              <TextBlock Text="{Binding Icons}" MinWidth="64" TextAlignment="Center" VerticalAlignment="Center" />
+              <Button Classes="icon" Command="{Binding StepIconsCommand}" CommandParameter="1" ToolTip.Tip="Increase"><c:IconView Kind="Plus" Width="13" Height="13" /></Button>
+            </StackPanel>
+          </Grid>
+          <Grid Classes="setting" ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Inventory cache" />
+              <TextBlock Classes="muted small" Text="Shows the last list at once while the live one is read" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Button Classes="ghost" Content="Clear" Command="{Binding ClearCacheCommand}" />
+              <ToggleSwitch IsChecked="{Binding CacheInventory}" OnContent="" OffContent="" AutomationProperties.Name="Inventory cache" />
+            </StackPanel>
+          </Grid>
+          </StackPanel>
+        </Border>
+        <TextBlock Classes="section" Text="RECOVERY" Margin="2,14,0,6" />
+        <Border Classes="panel" Padding="14,2">
+          <StackPanel>
+          <StackPanel Classes="setting">
+            <TextBlock Text="Recovery provider" />
+            <TextBlock Classes="muted small" Text="{Binding ProviderText}" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding Providers}" Margin="0,6,0,0">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:ProviderChoice">
+                  <Button Classes="ghost" Classes.active="{Binding Active}" Content="{Binding Label}" Command="{Binding Choose}" Padding="10,3" Margin="0,0,4,0" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+          <Grid Classes="setting" ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Quarantine retention" />
+              <TextBlock Classes="muted small" Text="Older items are deleted at the next start" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Button Classes="icon" Command="{Binding StepRetentionCommand}" CommandParameter="-1" ToolTip.Tip="Decrease"><c:IconView Kind="Minus" Width="13" Height="13" /></Button>
+              <TextBlock Text="{Binding RetentionText}" MinWidth="64" TextAlignment="Center" VerticalAlignment="Center" />
+              <Button Classes="icon" Command="{Binding StepRetentionCommand}" CommandParameter="1" ToolTip.Tip="Increase"><c:IconView Kind="Plus" Width="13" Height="13" /></Button>
+            </StackPanel>
+          </Grid>
+          <Grid Classes="setting" ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Quarantine location" />
+              <TextBlock Classes="muted small" Text="{Binding QuarantineLocation}" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Button Classes="ghost" Content="Default" Command="{Binding DefaultLocationCommand}" IsVisible="{Binding HasCustomLocation}" />
+              <Button Content="Change" Command="{Binding ChangeLocationCommand}" />
+            </StackPanel>
+          </Grid>
+          </StackPanel>
+        </Border>
+        <TextBlock Classes="section" Text="SCANNING" Margin="2,14,0,6" />
+        <Border Classes="panel" Padding="14,2">
+          <StackPanel>
+          <Grid Classes="setting" ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Scan mode" />
+              <TextBlock Classes="muted small" Text="Extended also reports partial name matches and looks into the additional folders" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <ComboBox SelectedIndex="{Binding ScanModeIndex}" MinWidth="150"><ComboBoxItem Content="Targeted" /><ComboBoxItem Content="Extended" /></ComboBox>
+            </StackPanel>
+          </Grid>
+          <Grid Classes="setting" ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Personal data protection" />
+              <TextBlock Classes="muted small" Text="Looks for profiles, saves, documents and password databases inside leftovers" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <ToggleSwitch IsChecked="{Binding DetectPersonal}" OnContent="" OffContent="" AutomationProperties.Name="Personal data protection" />
+            </StackPanel>
+          </Grid>
+          <Grid Classes="setting" ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Silent uninstallers" />
+              <TextBlock Classes="muted small" Text="Preselects the silent mode where an installer registered one" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <ToggleSwitch IsChecked="{Binding Silent}" OnContent="" OffContent="" AutomationProperties.Name="Silent uninstallers" />
+            </StackPanel>
+          </Grid>
+          <StackPanel Classes="setting">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Additional folders" />
+                <TextBlock Classes="muted small" Text="Also searched for AppImages, and for leftovers in extended mode" TextWrapping="Wrap" />
+              </StackPanel>
+              <Button Grid.Column="1" Content="Add folder" Command="{Binding AddExtraCommand}" VerticalAlignment="Center" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding ExtraDirs}" Margin="0,4,0,0">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:DirectoryRow">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="muted" Text="{Binding Path}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <Button Grid.Column="1" Classes="icon" Command="{Binding Remove}" ToolTip.Tip="Remove from this list"><c:IconView Kind="X" Width="12" Height="12" /></Button>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+          <StackPanel Classes="setting">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Excluded folders" />
+                <TextBlock Classes="muted small" Text="Never reported as leftovers" TextWrapping="Wrap" />
+              </StackPanel>
+              <Button Grid.Column="1" Content="Add folder" Command="{Binding AddExcludedCommand}" VerticalAlignment="Center" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding ExcludedDirs}" Margin="0,4,0,0">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:DirectoryRow">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="muted" Text="{Binding Path}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <Button Grid.Column="1" Classes="icon" Command="{Binding Remove}" ToolTip.Tip="Remove from this list"><c:IconView Kind="X" Width="12" Height="12" /></Button>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+          </StackPanel>
+        </Border>
+        <TextBlock Classes="section" Text="GENERAL" Margin="2,14,0,6" />
+        <Border Classes="panel" Padding="14,2">
+          <StackPanel>
+          <Grid Classes="setting" ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Application updates" />
+              <TextBlock Classes="muted small" Text="{Binding UpdateText}" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <c:IconView Kind="LoaderCircle" Spin="True" Width="15" Height="15" Foreground="{DynamicResource Accent}" IsVisible="{Binding UpdateBusy}" />
+              <Button Content="{Binding CheckLabel}" Command="{Binding CheckNowCommand}" IsVisible="{Binding CanCheck}" />
+              <Button Classes="ghost" Content="What is new" Command="{Binding ReleasePageCommand}" IsVisible="{Binding UpdateAvailable}" />
+              <Button Classes="primary" Content="Download" Command="{Binding DownloadCommand}" IsVisible="{Binding UpdateAvailable}" />
+              <Button Content="Show file" Command="{Binding ShowDownloadCommand}" IsVisible="{Binding UpdateDownloaded}" />
+            </StackPanel>
+          </Grid>
+          <Grid Classes="setting" ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Check for updates at startup" />
+              <TextBlock Classes="muted small" Text="Off by default, because it contacts GitHub. Nothing else in Removexa uses the network" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <ToggleSwitch IsChecked="{Binding CheckUpdates}" OnContent="" OffContent="" AutomationProperties.Name="Check for updates at startup" />
+            </StackPanel>
+          </Grid>
+          <Grid Classes="setting" ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Detailed log" />
+              <TextBlock Classes="muted small" Text="Records more steps for troubleshooting" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <ToggleSwitch IsChecked="{Binding VerboseLog}" OnContent="" OffContent="" AutomationProperties.Name="Detailed log" />
+            </StackPanel>
+          </Grid>
+          <Grid Classes="setting" ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Diagnostics" />
+              <TextBlock Classes="muted small" Text="Everything stays on this computer unless you share it" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Button Classes="ghost" Content="Open logs" Command="{Binding OpenLogsCommand}" />
+              <Button Content="Export report" Command="{Binding ExportCommand}" />
+            </StackPanel>
+          </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

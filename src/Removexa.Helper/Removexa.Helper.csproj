@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- No console window on Windows; on Linux this is an ordinary program. -->
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>removexa-helper</AssemblyName>
+    <RootNamespace>Removexa.Helper</RootNamespace>
+    <!-- UAC shows this description. -->
+    <AssemblyTitle>Removexa administrator helper</AssemblyTitle>
+    <Description>Performs the few operations of Removexa that need administrator rights</Description>
+    <ApplicationIcon>..\..\assets\removexa.ico</ApplicationIcon>
+    <PublishAot>true</PublishAot>
+    <!-- The helper runs as root: nothing that it does not call is kept in the program. -->
+    <OptimizationPreference>Size</OptimizationPreference>
+    <DebuggerSupport>false</DebuggerSupport>
+    <EventSourceSupport>false</EventSourceSupport>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Removexa.Core\Removexa.Core.csproj" />
+    <ProjectReference Include="..\Removexa.Linux\Removexa.Linux.csproj" />
+    <ProjectReference Include="..\Removexa.Windows\Removexa.Windows.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Removexa.Tests" />
+  </ItemGroup>
+</Project>

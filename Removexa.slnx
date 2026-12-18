@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Removexa.App/Removexa.App.csproj" />
+    <Project Path="src/Removexa.Core/Removexa.Core.csproj" />
+    <Project Path="src/Removexa.Helper/Removexa.Helper.csproj" />
+    <Project Path="src/Removexa.Linux/Removexa.Linux.csproj" />
+    <Project Path="src/Removexa.Storage/Removexa.Storage.csproj" />
+    <Project Path="src/Removexa.Windows/Removexa.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Removexa.Benchmarks/Removexa.Benchmarks.csproj" />
+    <Project Path="tests/Removexa.Tests/Removexa.Tests.csproj" />
+  </Folder>
+  <Folder Name="/build/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+  </Folder>
+</Solution>

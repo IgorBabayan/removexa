@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Windows application discovery, native removal, registry traces and System Restore</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Removexa.Core\Removexa.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Removexa.Tests" />
+    <!-- The whole assembly is for Windows; the other projects call into it behind an operating system check. -->
+    <AssemblyAttribute Include="System.Runtime.Versioning.SupportedOSPlatformAttribute">
+      <_Parameter1>windows</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,118 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Removexa.App.ViewModels"
+             xmlns:c="using:Removexa.App.Controls"
+             xmlns:t="using:Removexa.App.Theme"
+             x:Class="Removexa.App.Views.OperationView"
+             x:DataType="vm:OperationViewModel">
+  <Panel Margin="24,18,24,12">
+    <StackPanel IsVisible="{Binding !HasSession}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
+      <c:IconView Kind="Package" Width="32" Height="32" Foreground="{DynamicResource Muted}" />
+      <TextBlock Classes="h2" Text="No operation is running" HorizontalAlignment="Center" />
+      <TextBlock Classes="muted" Text="Select applications and choose Uninstall to start" />
+    </StackPanel>
+
+    <DockPanel IsVisible="{Binding HasSession}">
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,14">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="h1" Text="Uninstall" />
+          <TextBlock Classes="muted" Text="{Binding Subtitle}" />
+        </StackPanel>
+        <Button Grid.Column="1" Content="{Binding CancelLabel}" Command="{Binding CancelCommand}"
+                IsVisible="{Binding CanCancel}" IsEnabled="{Binding CanStop}" VerticalAlignment="Top"
+                ToolTip.Tip="Stops before the next application. A running uninstaller is never interrupted" />
+      </Grid>
+
+      <!-- Steps -->
+      <Border DockPanel.Dock="Top" Classes="panel" Margin="0,0,0,12">
+        <ItemsControl ItemsSource="{Binding Steps}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:StepItem">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Border Width="22" Height="22" CornerRadius="11" BorderThickness="1.5"
+                        BorderBrush="{Binding State, Converter={x:Static t:StepBrush.Instance}}">
+                  <Panel>
+                    <TextBlock Text="{Binding Number}" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Foreground="{Binding State, Converter={x:Static t:StepBrush.Instance}}"
+                               IsVisible="{Binding !Spinning}" />
+                    <c:IconView Kind="LoaderCircle" Spin="True" Width="12" Height="12" IsVisible="{Binding Spinning}"
+                                Foreground="{DynamicResource Accent}" />
+                  </Panel>
+                </Border>
+                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           Foreground="{Binding State, Converter={x:Static t:StepBrush.Instance}}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+
+      <ContentControl DockPanel.Dock="Top" Content="{Binding Outcome}" Margin="0,0,0,8"
+                      IsVisible="{Binding Outcome, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <ContentControl DockPanel.Dock="Top" Content="{Binding RecoveryNotice}" Margin="0,0,0,8"
+                      IsVisible="{Binding RecoveryNotice, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+      <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,10,0,0">
+        <Button Classes="primary" Content="{Binding ContinueLabel}" Command="{Binding ResumeCommand}"
+                IsVisible="{Binding Resumable}" />
+        <Button Content="Back to applications" IsVisible="{Binding Idle}"
+                Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ShowCommand}" CommandParameter="Applications" />
+      </StackPanel>
+
+      <!-- What the uninstallers print -->
+      <Border DockPanel.Dock="Bottom" Classes="panel" Padding="0" Margin="0,10,0,0">
+        <DockPanel>
+          <Button DockPanel.Dock="Top" Classes="menu" Command="{Binding ToggleOutputCommand}" Padding="12,8">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="Diagnostic output" />
+              <TextBlock Grid.Column="1" Classes="muted small" Text="{Binding OutputCount}" />
+            </Grid>
+          </Button>
+          <ScrollViewer Height="170" IsVisible="{Binding ShowOutput}" Padding="12,0,12,8">
+            <ItemsControl ItemsSource="{Binding Output}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Text="{Binding}" FontFamily="Consolas,DejaVu Sans Mono,monospace" FontSize="12"
+                             Foreground="{DynamicResource Muted}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+
+      <ScrollViewer>
+        <ItemsControl ItemsSource="{Binding Items}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:OperationItem">
+              <Border Classes="row" Padding="4,8">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+                  <Border Classes="avatar" Width="28" Height="28"
+                          Background="{Binding Color, Converter={x:Static t:ColorBrush.Instance}}">
+                    <TextBlock Text="{Binding Letter}" Foreground="White" FontWeight="SemiBold"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" />
+                    <TextBlock Classes="small" Text="{Binding Detail}" TextWrapping="Wrap"
+                               Foreground="{Binding DetailTone, Converter={x:Static t:ToneBrush.Instance}}"
+                               IsVisible="{Binding Detail, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  </StackPanel>
+                  <c:IconView Grid.Column="2" Kind="LoaderCircle" Spin="True" Width="14" Height="14"
+                              Foreground="{DynamicResource Accent}" IsVisible="{Binding Busy}" />
+                  <ContentControl Grid.Column="3" Content="{Binding Status}" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </DockPanel>
+  </Panel>
+</UserControl>

@@ -1,0 +1,89 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Removexa.App.ViewModels"
+             xmlns:c="using:Removexa.App.Controls"
+             xmlns:t="using:Removexa.App.Theme"
+             x:Class="Removexa.App.Views.QuarantineView"
+             x:DataType="vm:QuarantineViewModel">
+  <DockPanel Margin="24,18,24,12">
+    <StackPanel DockPanel.Dock="Top" Spacing="2" Margin="0,0,0,14">
+      <TextBlock Classes="h1" Text="Quarantine" />
+      <TextBlock Classes="muted" Text="{Binding Subtitle}" TextWrapping="Wrap" />
+    </StackPanel>
+    <Panel>
+      <StackPanel IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
+        <c:IconView Kind="Archive" Width="32" Height="32" Foreground="{DynamicResource Muted}" />
+        <TextBlock Classes="h2" Text="The quarantine is empty" HorizontalAlignment="Center" />
+        <TextBlock Classes="muted" Text="Leftovers that you remove are stored here first, so you can bring them back" />
+      </StackPanel>
+      <DockPanel IsVisible="{Binding !IsEmpty}">
+        <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Stats}" Margin="-5,0,-5,10">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.Styles>
+            <Style Selector="ContentPresenter"><Setter Property="Margin" Value="5,0" /></Style>
+          </ItemsControl.Styles>
+        </ItemsControl>
+        <Border DockPanel.Dock="Top" Classes="panel" Padding="12,8" Margin="0,0,0,10"
+                IsVisible="{Binding ExpiredText, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <c:IconView Kind="TriangleAlert" Foreground="{DynamicResource Warning}" />
+            <TextBlock Grid.Column="1" Text="{Binding ExpiredText}" VerticalAlignment="Center" TextWrapping="Wrap" />
+            <Button Grid.Column="2" Content="Delete expired" Command="{Binding PurgeExpiredCommand}" IsEnabled="{Binding Idle}" />
+          </Grid>
+        </Border>
+        <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8" Margin="0,10,0,0">
+          <TextBlock Classes="muted small" Text="{Binding Location}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          <c:IconView Grid.Column="1" Kind="LoaderCircle" Spin="True" Width="14" Height="14"
+                      Foreground="{DynamicResource Accent}" IsVisible="{Binding Busy}" />
+          <Button Grid.Column="2" Classes="primary" Content="{Binding RestoreLabel}" Command="{Binding RestoreSelectedCommand}"
+                  IsEnabled="{Binding HasSelection}" />
+          <Button Grid.Column="3" Classes="danger" Content="{Binding PurgeLabel}" Command="{Binding PurgeSelectedCommand}"
+                  IsEnabled="{Binding HasSelection}" />
+        </Grid>
+        <ScrollViewer>
+          <ItemsControl ItemsSource="{Binding Rows}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:QuarantineRow">
+                <Border Classes="row" Classes.selected="{Binding Selected}" Padding="4,7">
+                  <Grid ColumnDefinitions="36,*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+                    <Button Classes="icon" Command="{Binding Toggle}" VerticalAlignment="Top">
+                      <Border Classes="check" Classes.on="{Binding Selected}">
+                        <c:IconView Kind="Check" Width="11" Height="11" Foreground="{DynamicResource Background}"
+                                    IsVisible="{Binding Selected}" />
+                      </Border>
+                    </Button>
+                    <StackPanel Grid.Column="1" Spacing="2">
+                      <SelectableTextBlock Text="{Binding Origin}" TextWrapping="Wrap" />
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Classes="muted small" Text="{Binding App}" />
+                        <TextBlock Classes="muted small" Text="{Binding Stored}" />
+                        <TextBlock Classes="small" Text="{Binding Left}" Foreground="{DynamicResource Warning}"
+                                   IsVisible="{Binding Expired}" />
+                        <TextBlock Classes="muted small" Text="{Binding Left}" IsVisible="{Binding !Expired}" />
+                        <TextBlock Classes="muted small" Text="Administrator" IsVisible="{Binding System}" />
+                      </StackPanel>
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Classes="muted" Text="{Binding Size}" VerticalAlignment="Center" />
+                    <Button Grid.Column="3" Classes="icon" Command="{Binding OpenBackup}" ToolTip.Tip="Open the backup folder">
+                      <c:IconView Kind="FolderOpen" Width="14" Height="14" />
+                    </Button>
+                    <Button Grid.Column="4" Content="Restore" Command="{Binding Restore}" IsEnabled="{Binding Idle}" />
+                    <Button Grid.Column="5" Classes="icon" Command="{Binding Purge}" IsEnabled="{Binding Idle}"
+                            ToolTip.Tip="Delete for good">
+                      <c:IconView Kind="Trash2" Width="14" Height="14" Foreground="{DynamicResource Danger}" />
+                    </Button>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Panel>
+  </DockPanel>
+</UserControl>

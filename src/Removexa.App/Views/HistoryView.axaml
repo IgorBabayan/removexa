@@ -1,0 +1,82 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Removexa.App.ViewModels"
+             xmlns:c="using:Removexa.App.Controls"
+             xmlns:t="using:Removexa.App.Theme"
+             x:Class="Removexa.App.Views.HistoryView"
+             x:DataType="vm:HistoryViewModel">
+  <DockPanel Margin="24,18,24,12">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,14">
+      <StackPanel Spacing="2">
+        <TextBlock Classes="h1" Text="History" />
+        <TextBlock Classes="muted" Text="Every uninstall with its result" />
+      </StackPanel>
+      <Button Grid.Column="1" Classes="ghost" Content="Clear history" Command="{Binding ClearCommand}"
+              IsVisible="{Binding CanClear}" VerticalAlignment="Top" />
+    </Grid>
+    <Panel>
+      <StackPanel IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
+        <c:IconView Kind="History" Width="32" Height="32" Foreground="{DynamicResource Muted}" />
+        <TextBlock Classes="h2" Text="No uninstalls yet" HorizontalAlignment="Center" />
+        <TextBlock Classes="muted" Text="Each operation is recorded here with a complete report" />
+      </StackPanel>
+      <ScrollViewer IsVisible="{Binding !IsEmpty}">
+        <ItemsControl ItemsSource="{Binding Rows}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:HistoryRow">
+              <Border Classes="panel" Padding="0" Margin="0,0,0,8">
+                <StackPanel>
+                  <Grid ColumnDefinitions="*,Auto">
+                    <Button Classes="menu" Command="{Binding Toggle}" Padding="12,10">
+                      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                        <c:IconView Kind="{Binding Chevron}" Width="14" Height="14" />
+                        <StackPanel Grid.Column="1" Spacing="2">
+                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Classes="muted small" Text="{Binding Summary}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10">
+                          <ContentControl Content="{Binding Phase}" />
+                          <TextBlock Classes="muted small" Text="{Binding Date}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Grid>
+                    </Button>
+                    <Button Grid.Column="1" Classes="primary" Content="Continue" Command="{Binding Resume}"
+                            IsVisible="{Binding CanResume}" Margin="0,0,10,0" />
+                  </Grid>
+                  <StackPanel IsVisible="{Binding Expanded}" Margin="36,0,14,12" Spacing="6">
+                    <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Foreground="{DynamicResource Danger}"
+                               IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <ItemsControl ItemsSource="{Binding Facts}" />
+                    <ItemsControl ItemsSource="{Binding Items}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:HistoryItem">
+                          <StackPanel Margin="0,3">
+                            <Grid ColumnDefinitions="*,Auto">
+                              <TextBlock Text="{Binding Name}" />
+                              <TextBlock Grid.Column="1" Classes="small" Text="{Binding Status}"
+                                         Foreground="{Binding Tone, Converter={x:Static t:ToneBrush.Instance}}" />
+                            </Grid>
+                            <TextBlock Classes="small" Text="{Binding Error}" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource Danger}"
+                                       IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                          </StackPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ItemsControl ItemsSource="{Binding Failures}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                          <TextBlock Classes="small" Text="{Binding}" TextWrapping="Wrap" Foreground="{DynamicResource Danger}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Panel>
+  </DockPanel>
+</UserControl>

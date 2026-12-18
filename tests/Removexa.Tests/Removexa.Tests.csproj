@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Removexa.Tests</RootNamespace>
+    <!-- Test names are sentences. Tests for one operating system are skipped on the other by their attribute. -->
+    <NoWarn>$(NoWarn);CA1707;CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Avalonia.Headless.XUnit" />
+    <!-- Headless tests draw real frames, so a broken view fails a test instead of the first start. -->
+    <PackageReference Include="Avalonia.Skia" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Removexa.Core\Removexa.Core.csproj" />
+    <ProjectReference Include="..\..\src\Removexa.Storage\Removexa.Storage.csproj" />
+    <ProjectReference Include="..\..\src\Removexa.Linux\Removexa.Linux.csproj" />
+    <ProjectReference Include="..\..\src\Removexa.Windows\Removexa.Windows.csproj" />
+    <ProjectReference Include="..\..\src\Removexa.Helper\Removexa.Helper.csproj" />
+    <ProjectReference Include="..\..\src\Removexa.App\Removexa.App.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Removexa.Core" />
+    <Using Include="Removexa.Platform" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,110 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Removexa.App.ViewModels"
+             xmlns:c="using:Removexa.App.Controls"
+             x:Class="Removexa.App.Views.DialogView"
+             x:DataType="vm:DialogViewModel">
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="vm:ConfirmDialog">
+      <StackPanel Spacing="18">
+        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <Button Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" />
+          <Button Classes="danger" Content="{Binding ActionLabel}" Command="{Binding ConfirmCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:FailureQuestionDialog">
+      <StackPanel Spacing="14">
+        <ContentControl Content="{Binding Error}" />
+        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <Button Content="Stop the batch" Command="{Binding StopCommand}" />
+          <Button Classes="primary" Content="Skip and continue" Command="{Binding SkipCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:ReuseQuestionDialog">
+      <StackPanel Spacing="18">
+        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <Button Content="Stop, remove nothing" Command="{Binding RefuseCommand}" />
+          <Button Classes="primary" Content="Use the existing point" Command="{Binding ReuseCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:UninstallDialog">
+      <StackPanel Spacing="14">
+        <ScrollViewer MaxHeight="300">
+          <ItemsControl ItemsSource="{Binding Items}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:UninstallItem">
+                <StackPanel Margin="0,0,0,10" Spacing="2">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                  <TextBlock Classes="muted small" Text="{Binding Method}" TextWrapping="Wrap" />
+                  <TextBlock Classes="small" Text="{Binding Skipped}" TextWrapping="Wrap"
+                             Foreground="{DynamicResource Warning}"
+                             IsVisible="{Binding Skipped, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <TextBlock Classes="small" Text="{Binding AlsoRemoves}" TextWrapping="Wrap"
+                             Foreground="{DynamicResource Warning}"
+                             IsVisible="{Binding AlsoRemoves, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <ItemsControl ItemsSource="{Binding Notes}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <TextBlock Classes="muted small" Text="{Binding}" TextWrapping="Wrap" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <ItemsControl ItemsSource="{Binding Processes}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="vm:RunningProcessRow">
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                          <TextBlock Classes="small" Text="{Binding Text}" VerticalAlignment="Center"
+                                     Foreground="{DynamicResource Warning}" />
+                          <Button Grid.Column="1" Classes="ghost" Padding="8,2" Content="Ask it to close"
+                                  Command="{Binding CloseCommand}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+        <ContentControl Content="{Binding Protection}" />
+        <StackPanel IsVisible="{Binding OffersSilent}" Spacing="2">
+          <CheckBox IsChecked="{Binding Silent}" Content="Run uninstallers silently" />
+          <TextBlock Classes="muted small"
+                     Text="Use the silent mode that the installer registered, where there is one" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <Button Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" />
+          <Button Classes="danger" Content="{Binding ActionLabel}" Command="{Binding ConfirmCommand}"
+                  IsEnabled="{Binding Allowed}" />
+        </StackPanel>
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:CleanupDialog">
+      <StackPanel Spacing="14">
+        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+        <ContentControl Content="{Binding Personal}"
+                        IsVisible="{Binding Personal, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <Button Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" />
+          <Button Classes="danger" Content="{Binding ActionLabel}" Command="{Binding ConfirmCommand}"
+                  IsEnabled="{Binding Allowed}" />
+        </StackPanel>
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <StackPanel Spacing="14">
+    <TextBlock Classes="h2" Text="{Binding Title}" TextWrapping="Wrap" />
+    <ContentControl Content="{Binding}" />
+  </StackPanel>
+</UserControl>

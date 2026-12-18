@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- No console window on Windows; on Linux this is an ordinary program. -->
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>removexa</AssemblyName>
+    <RootNamespace>Removexa.App</RootNamespace>
+    <AssemblyTitle>Removexa</AssemblyTitle>
+    <Description>Removes applications cleanly and keeps you in control of what they leave behind</Description>
+    <ApplicationIcon>..\..\assets\removexa.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+
+    <!-- One native program without a .NET runtime: it starts fast and needs nothing installed. -->
+    <PublishAot>true</PublishAot>
+    <OptimizationPreference>Speed</OptimizationPreference>
+    <TieredPGO>true</TieredPGO>
+    <DebuggerSupport Condition="'$(Configuration)' == 'Release'">false</DebuggerSupport>
+    <EventSourceSupport>false</EventSourceSupport>
+    <HttpActivityPropagationSupport>false</HttpActivityPropagationSupport>
+    <MetricsSupport>false</MetricsSupport>
+    <UseSystemResourceKeys>false</UseSystemResourceKeys>
+
+    <!-- Svg.Model asks TypeDescriptor for the converter of its length type in two places, which the trimmer cannot
+         follow. The converter is named by an attribute and therefore kept: decoding gives the same pictures as
+         without AOT. The note stays visible in the build, it only does not stop it. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);IL2104</WarningsNotAsErrors>
+
+    <!-- Every binding is checked and compiled at build time; reflection bindings would not survive trimming. -->
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- Set by the release workflow: the base64 DER form of the update key, on one line (packaging/update-signing.sh). -->
+    <UpdatePublicKey Condition="'$(UpdatePublicKey)' == ''"></UpdatePublicKey>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Svg.Skia" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Removexa.Core\Removexa.Core.csproj" />
+    <ProjectReference Include="..\Removexa.Storage\Removexa.Storage.csproj" />
+    <ProjectReference Include="..\Removexa.Linux\Removexa.Linux.csproj" />
+    <ProjectReference Include="..\Removexa.Windows\Removexa.Windows.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="..\..\assets\icons\*.svg" Link="Assets\icons\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="..\..\assets\removexa.png" Link="Assets\removexa.png" />
+    <AssemblyMetadata Include="UpdatePublicKey" Value="$(UpdatePublicKey)" />
+    <InternalsVisibleTo Include="Removexa.Tests" />
+  </ItemGroup>
+</Project>

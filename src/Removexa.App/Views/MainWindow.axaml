@@ -1,0 +1,102 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Removexa.App.ViewModels"
+        xmlns:v="using:Removexa.App.Views"
+        xmlns:c="using:Removexa.App.Controls"
+        xmlns:t="using:Removexa.App.Theme"
+        x:Class="Removexa.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Removexa" Icon="avares://removexa/Assets/removexa.png"
+        Width="1280" Height="800" MinWidth="720" MinHeight="520"
+        WindowStartupLocation="CenterScreen">
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:ApplicationsViewModel"><v:ApplicationsView /></DataTemplate>
+    <DataTemplate DataType="vm:OperationViewModel"><v:OperationView /></DataTemplate>
+    <DataTemplate DataType="vm:LeftoversViewModel"><v:LeftoversView /></DataTemplate>
+    <DataTemplate DataType="vm:HistoryViewModel"><v:HistoryView /></DataTemplate>
+    <DataTemplate DataType="vm:RecoveryViewModel"><v:RecoveryView /></DataTemplate>
+    <DataTemplate DataType="vm:QuarantineViewModel"><v:QuarantineView /></DataTemplate>
+    <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
+  </Window.DataTemplates>
+
+  <Panel>
+    <Grid ColumnDefinitions="208,*" RowDefinitions="*,Auto">
+      <!-- Pages -->
+      <Border Grid.RowSpan="2" Background="{DynamicResource Sidebar}" BorderBrush="{DynamicResource Border}"
+              BorderThickness="0,0,1,0" Padding="10,14">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="6,0,0,14">
+            <Image Source="avares://removexa/Assets/removexa.png" Width="22" Height="22" />
+            <TextBlock Text="Removexa" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <TextBlock Classes="muted small" Text="{Binding Version}" VerticalAlignment="Center" />
+          </StackPanel>
+          <TextBlock DockPanel.Dock="Top" Classes="section" Text="WORKSPACE" Margin="8,0,0,6" />
+          <ItemsControl ItemsSource="{Binding Navigation}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:NavEntry">
+                <Button Classes="nav" Classes.active="{Binding Active}" Command="{Binding Go}" Margin="0,1">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <c:IconView Kind="{Binding Icon}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Label}" />
+                    <TextBlock Grid.Column="2" Text="{Binding Count}" FontSize="11.5"
+                               IsVisible="{Binding Count, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </DockPanel>
+      </Border>
+
+      <ContentControl Grid.Column="1" Content="{Binding Current}" />
+
+      <!-- Status -->
+      <Border Grid.Column="1" Grid.Row="1" Background="{DynamicResource Sidebar}" BorderBrush="{DynamicResource Border}"
+              BorderThickness="0,1,0,0" Padding="14,4">
+        <DockPanel>
+          <Button DockPanel.Dock="Left" Classes="ghost" Padding="6,3" Command="{Binding ShowRecoveryCommand}"
+                  DataContext="{Binding}" ToolTip.Tip="Open Recovery">
+            <StackPanel Orientation="Horizontal" Spacing="6" DataContext="{Binding Protection}">
+              <c:IconView Kind="{Binding Icon}" Width="13" Height="13"
+                          Foreground="{Binding Tone, Converter={x:Static t:ToneBrush.Instance}}" />
+              <TextBlock Text="{Binding Text}" FontSize="12"
+                         Foreground="{Binding Tone, Converter={x:Static t:ToneBrush.Instance}}" />
+            </StackPanel>
+          </Button>
+          <Button DockPanel.Dock="Right" Classes="ghost" Padding="6,3" HorizontalAlignment="Right"
+                  IsVisible="{Binding Running}" Command="{Binding ShowOperationCommand}"
+                  ToolTip.Tip="Show the running operation">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:IconView Kind="LoaderCircle" Spin="True" Width="13" Height="13" Foreground="{DynamicResource Accent}" />
+              <TextBlock Text="{Binding RunningText}" FontSize="12" />
+            </StackPanel>
+          </Button>
+          <Panel />
+        </DockPanel>
+      </Border>
+    </Grid>
+
+    <!-- Dialogs cover the window, so nothing behind them can be used. -->
+    <Border Background="#99000000" IsVisible="{Binding Dialog, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Border Classes="panel" Padding="22" MaxWidth="560" MinWidth="420" HorizontalAlignment="Center"
+              VerticalAlignment="Center" BoxShadow="0 12 40 0 #66000000">
+        <v:DialogView DataContext="{Binding Dialog}" />
+      </Border>
+    </Border>
+
+    <!-- Short messages -->
+    <Border Classes="panel" Padding="12,10" Margin="0,0,20,44" MaxWidth="460" HorizontalAlignment="Right"
+            VerticalAlignment="Bottom" BoxShadow="0 6 24 0 #55000000"
+            IsVisible="{Binding Toast, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" DataContext="{Binding Toast}">
+        <c:IconView Kind="{Binding Icon}" Foreground="{Binding Tone, Converter={x:Static t:ToneBrush.Instance}}"
+                    VerticalAlignment="Top" Margin="0,2,0,0" />
+        <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <Button Grid.Column="2" Classes="icon" ToolTip.Tip="Dismiss" VerticalAlignment="Top"
+                Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).CloseToastCommand}">
+          <c:IconView Kind="X" Width="13" Height="13" />
+        </Button>
+      </Grid>
+    </Border>
+  </Panel>
+</Window>

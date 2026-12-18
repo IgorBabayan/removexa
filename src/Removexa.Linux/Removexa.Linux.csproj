@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Linux package sources, native removal and snapshot providers</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Removexa.Core\Removexa.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Removexa.Tests" />
+    <!-- The whole assembly is for Linux; the other projects call into it behind an operating system check. -->
+    <AssemblyAttribute Include="System.Runtime.Versioning.SupportedOSPlatformAttribute">
+      <_Parameter1>linux</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

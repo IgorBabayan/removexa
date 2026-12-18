@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Removexa</vendor>
+  <vendor_url>https://github.com/IgorBabayan/removexa</vendor_url>
+  <icon_name>io.github.igorbabayan.removexa</icon_name>
+  <!-- The helper accepts a fixed set of requests and checks each of them again, see src/Removexa.Helper. -->
+  <action id="io.github.igorbabayan.removexa.helper">
+    <description>Create recovery points and remove applications</description>
+    <message>Removexa needs administrator rights to create a recovery point or to remove an application</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/removexa/removexa-helper</annotate>
+  </action>
+</policyconfig>

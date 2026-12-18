@@ -1,0 +1,137 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Removexa.App.ViewModels"
+             xmlns:c="using:Removexa.App.Controls"
+             xmlns:t="using:Removexa.App.Theme"
+             x:Class="Removexa.App.Views.LeftoversView"
+             x:DataType="vm:LeftoversViewModel">
+  <Panel Margin="24,18,24,12">
+    <DockPanel IsVisible="{Binding !HasLeftovers}">
+      <StackPanel DockPanel.Dock="Top" Spacing="2">
+        <TextBlock Classes="h1" Text="Leftover review" />
+        <TextBlock Classes="muted" Text="Nothing to review" />
+      </StackPanel>
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
+        <c:IconView Kind="ScanSearch" Width="32" Height="32" Foreground="{DynamicResource Muted}" />
+        <TextBlock Classes="h2" Text="No leftovers" HorizontalAlignment="Center" />
+        <TextBlock Classes="muted" TextWrapping="Wrap" TextAlignment="Center"
+                   Text="After an uninstall, the files and settings that stayed behind appear here for your review" />
+      </StackPanel>
+    </DockPanel>
+
+    <DockPanel IsVisible="{Binding HasLeftovers}">
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="h1" Text="Leftover review" />
+          <TextBlock Classes="muted" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" IsVisible="{Binding Reviewing}" VerticalAlignment="Top">
+          <Button Content="Select recommended" Command="{Binding SelectRecommendedCommand}" />
+          <Button Classes="ghost" Content="Deselect all" Command="{Binding DeselectAllCommand}" />
+        </StackPanel>
+      </Grid>
+
+      <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Stats}" Margin="-5,0,-5,10">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.Styles>
+          <Style Selector="ContentPresenter"><Setter Property="Margin" Value="5,0" /></Style>
+        </ItemsControl.Styles>
+      </ItemsControl>
+
+      <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Categories}" Margin="0,0,0,8">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="vm:CategoryChip">
+            <Button Classes="ghost" Classes.active="{Binding Active}" Content="{Binding Label}" Command="{Binding Choose}"
+                    Padding="10,3" Margin="0,0,4,4" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- The decision -->
+      <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,10,0,0">
+        <ContentControl Content="{Binding Report}"
+                        IsVisible="{Binding Report, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8" IsVisible="{Binding Reviewing}">
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="{Binding SelectedText}" />
+            <TextBlock Classes="muted small" Text="{Binding Protected}" TextWrapping="Wrap" />
+          </StackPanel>
+          <Button Grid.Column="2" Content="Keep all leftovers" Command="{Binding KeepAllCommand}" />
+          <Button Grid.Column="3" Classes="danger" Content="{Binding RemoveLabel}" Command="{Binding RemoveCommand}"
+                  IsEnabled="{Binding CanRemove}" />
+        </Grid>
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Busy}">
+          <c:IconView Kind="LoaderCircle" Spin="True" Width="14" Height="14" Foreground="{DynamicResource Accent}" />
+          <TextBlock Classes="muted" Text="Working" />
+        </StackPanel>
+      </StackPanel>
+
+      <ScrollViewer>
+        <ItemsControl ItemsSource="{Binding Rows}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.DataTemplates>
+            <DataTemplate DataType="vm:LeftoverGroupRow">
+              <Button Classes="menu" Command="{Binding Toggle}" Padding="6,8" Margin="0,6,0,0">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                  <c:IconView Kind="{Binding Chevron}" Width="14" Height="14" />
+                  <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="2" Classes="muted" Text="{Binding Count}" />
+                </Grid>
+              </Button>
+            </DataTemplate>
+            <DataTemplate DataType="vm:LeftoverPersonalRow">
+              <StackPanel Orientation="Horizontal" Spacing="8" Margin="8,8,0,4">
+                <c:IconView Kind="TriangleAlert" Width="13" Height="13" Foreground="{DynamicResource Warning}" />
+                <TextBlock Classes="small" Text="{Binding Text}" Foreground="{DynamicResource Warning}" />
+              </StackPanel>
+            </DataTemplate>
+            <DataTemplate DataType="vm:LeftoverItemRow">
+              <Border Classes="row" Padding="4,7">
+                <Grid ColumnDefinitions="36,*,Auto,Auto,Auto" ColumnSpacing="8">
+                  <Button Classes="icon" Command="{Binding Toggle}" IsEnabled="{Binding CanToggle}" VerticalAlignment="Top"
+                          ToolTip.Tip="Remove this item">
+                    <Border Classes="check" Classes.on="{Binding Approved}">
+                      <c:IconView Kind="Check" Width="11" Height="11" Foreground="{DynamicResource Background}"
+                                  IsVisible="{Binding Approved}" />
+                    </Border>
+                  </Button>
+                  <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                    <SelectableTextBlock Text="{Binding Location}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Classes="muted small" Text="{Binding Category}" />
+                      <TextBlock Classes="small" Text="{Binding Confidence}"
+                                 Foreground="{Binding ConfidenceTone, Converter={x:Static t:ToneBrush.Instance}}" />
+                      <Button Classes="ghost" Padding="4,0" FontSize="12" Content="{Binding EvidenceLabel}"
+                              Command="{Binding ToggleEvidence}" Foreground="{DynamicResource Muted}" />
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding Evidence}" IsVisible="{Binding Open}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                          <TextBlock Classes="muted small" Text="{Binding}" TextWrapping="Wrap" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                  <ContentControl Grid.Column="2" Content="{Binding Badge}" VerticalAlignment="Top" Margin="0,3,0,0"
+                                  IsVisible="{Binding Badge, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <TextBlock Grid.Column="3" Classes="muted" Text="{Binding Size}" VerticalAlignment="Top" Margin="0,3,0,0" />
+                  <Button Grid.Column="4" Classes="icon" Command="{Binding Reveal}" IsVisible="{Binding OnDisk}"
+                          VerticalAlignment="Top" ToolTip.Tip="Show in the file manager">
+                    <c:IconView Kind="FolderOpen" Width="14" Height="14" />
+                  </Button>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.DataTemplates>
+        </ItemsControl>
+      </ScrollViewer>
+    </DockPanel>
+  </Panel>
+</UserControl>

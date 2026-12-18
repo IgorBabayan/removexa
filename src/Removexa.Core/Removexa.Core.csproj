@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Removexa</RootNamespace>
+    <Description>Domain model, platform contracts, leftover scanner, quarantine and recovery coordination</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.IO.Hashing" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Removexa.Tests" />
+  </ItemGroup>
+</Project>

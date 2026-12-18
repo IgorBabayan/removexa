@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.igorbabayan.removexa</id>
+  <name>Removexa</name>
+  <summary>Remove applications cleanly and stay in control</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.igorbabayan"><name>Igor Babayan</name></developer>
+  <description>
+    <p>
+      Removexa uninstalls applications with the package manager that installed them, creates a verified recovery point
+      first, and shows what stayed behind. Nothing is cleaned up without your approval, and everything that is removed
+      can be restored from quarantine.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.igorbabayan.removexa.desktop</launchable>
+  <url type="homepage">https://github.com/IgorBabayan/removexa</url>
+  <url type="bugtracker">https://github.com/IgorBabayan/removexa/issues</url>
+  <content_rating type="oars-1.1" />
+  <provides><binary>removexa</binary></provides>
+</component>

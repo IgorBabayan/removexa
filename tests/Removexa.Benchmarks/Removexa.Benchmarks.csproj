@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Removexa.Benchmarks</RootNamespace>
+    <!-- Measured the way it ships: dotnet publish tests/Removexa.Benchmarks -c Release -r linux-x64 -->
+    <PublishAot>true</PublishAot>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Removexa.Core\Removexa.Core.csproj" />
+    <ProjectReference Include="..\..\src\Removexa.Linux\Removexa.Linux.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [development]
+  pull_request:
+  # The release workflow runs these checks on the merged commit before it packages anything.
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  # Neither the SDK nor the build task of Avalonia reports anything about these builds.
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  AVALONIA_TELEMETRY_OPTOUT: 1
+  # This repository stores its objects as SHA-256. actions/checkout runs "git init", which creates a SHA-1 repository by
+  # default, and that one cannot fetch a 64-character commit id.
+  GIT_DEFAULT_HASH: sha256
+
+jobs:
+  check:
+    name: Check (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            rid: linux-x64
+          - os: windows-latest
+            rid: win-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      # clang and zlib link the native programs; the rest is for the packaging tests.
+      - name: Install the native toolchain and packaging tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang zlib1g-dev rpm desktop-file-utils
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore Removexa.slnx
+
+      - name: Formatting
+        if: runner.os == 'Linux'
+        run: dotnet format Removexa.slnx --verify-no-changes --no-restore
+
+      # Warnings are errors, and that includes what the Native AOT analyzers find.
+      - name: Build
+        run: dotnet build Removexa.slnx -c Release --no-restore
+
+      - name: Test
+        run: dotnet test tests/Removexa.Tests -c Release --no-build
+
+      - name: Test the release packaging
+        if: runner.os == 'Linux'
+        run: |
+          bash packaging/tests/packaging-tests.sh
+          bash packaging/tests/update-signing-tests.sh
+
+      # The programs as they ship: compiled ahead of time to native code, without a .NET runtime.
+      - name: Native AOT build
+        if: github.event_name != 'pull_request' || github.event.action != 'closed'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet publish src/Removexa.App -c Release -r ${{ matrix.rid }} -o publish/app
+          dotnet publish src/Removexa.Helper -c Release -r ${{ matrix.rid }} -o publish/helper
+          # On Windows the application has no console, so only the Linux program is asked.
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            test "$(publish/app/removexa --version)" = "removexa $(bash packaging/next-version.sh Directory.Build.props < /dev/null)"
+          fi

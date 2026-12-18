@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Removexa
+GenericName=Application uninstaller
+Comment=Remove applications cleanly and stay in control of what they leave behind
+Exec=removexa
+Icon=io.github.igorbabayan.removexa
+Terminal=false
+Categories=System;Utility;PackageManager;
+Keywords=uninstall;remove;cleanup;leftovers;packages;
+StartupNotify=true
+StartupWMClass=io.github.igorbabayan.removexa

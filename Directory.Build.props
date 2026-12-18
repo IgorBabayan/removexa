@@ -1,0 +1,32 @@
+<Project>
+  <PropertyGroup>
+    <!-- The release workflow raises the patch number on its own when this version is already released (packaging/next-version.sh). -->
+    <Version>0.1.0</Version>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Advisories about dependencies appear after a release too, and must not break its build. -->
+    <WarningsNotAsErrors>NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+    <!-- No ICU on the computer of the user is needed, and all comparisons in the code are ordinal anyway. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Product>Removexa</Product>
+    <Company>Igor Babayan</Company>
+    <Authors>Igor Babayan</Authors>
+    <Copyright>MIT License</Copyright>
+    <!-- This repository stores its objects as SHA-256. Source Link only knows SHA-1 commit ids and fails the build. -->
+    <EnableSourceLink>false</EnableSourceLink>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <ArtifactsPath>$(MSBuildThisFileDirectory)artifacts</ArtifactsPath>
+  </PropertyGroup>
+
+  <!-- Every library is written for Native AOT: the analyzers report reflection and dynamic code at build time. -->
+  <PropertyGroup Condition="'$(IsTestProject)' != 'true'">
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+</Project>

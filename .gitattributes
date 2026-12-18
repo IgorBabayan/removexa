@@ -1,0 +1,2 @@
+# The packaging scripts run under bash on the CI runners, also when the checkout was made on Windows.
+*.sh text eol=lf
